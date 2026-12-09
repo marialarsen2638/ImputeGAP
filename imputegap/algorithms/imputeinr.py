@@ -4,7 +4,7 @@ import time
 from imputegap.tools import utils # access into imputegap utilities
 
 # create a directory for your algorithm and a recov python file with its logic
-from imputegap.wrapper.AlgoPython.MeanImpute.recovImputeINR import recov_imputeinr
+from imputegap.wrapper.AlgoPython.ImputeINR.recovImputeINR import recov_imputeinr
 
 def imputeinr(incomp_data, seq_len=96, epochs=100, batch_size=128, lr=0.001, depth=6, seed=42, tr_ratio=0.7, logs=True, use_cuda=0, verbose=True):
     """
