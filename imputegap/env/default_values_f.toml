@@ -5,6 +5,14 @@
 #param_2 = "test"
 #param_3 = 0.01
 
+[imputeinr]
+seq_len = 96
+epochs = 100
+batch_size = 128
+lr = 0.001
+depth = 6
+seed = 42
+
 [mean_impute]
 logic = "mean"
 
