@@ -3338,6 +3338,81 @@ class Imputation:
                 self.recov_data = timesnet(incomp_data=self.incomp_data, tr_ratio=tr_ratio, logs=self.logs, verbose=self.verbose, use_cuda=self.use_cuda, **params)
 
                 return self
+        
+        class ImputeINR(BaseImputer):
+            """
+            ImputeINR class to impute missing values with implicit neural representations 
+
+            Methods
+            -------
+            impute(self, user_def=True, params=None):
+                Perform imputation using ImputeINR.
+            """
+            algorithm = "imputeinr"
+
+            def impute(self, user_def=True, params=None, tr_ratio=0.7):
+                """
+                Perform imputation using ImputeINR: a transformer reads each incomplete window (data + mask) and
+                predicts the weights of a continuous function of time f(t) = trend + seasonal + group-wise residual,
+                evaluated at every timestamp to fill the missing values.
+
+                Parameters
+                ----------
+                user_def : bool, optional
+                    Whether to use user-defined or default parameters (default is True).
+
+                params : dict, optional
+                    Parameters of the ImputeINR algorithm or Auto-ML configuration, if None, default ones are loaded.
+
+                    **Algorithm parameters:**
+
+                    seq_len : int, optional
+                        Window length; reduced to the number of timestamps if larger (default: 96).
+
+                    epochs : int, optional
+                        Number of epochs for training the model (default: 100).
+
+                    batch_size : int, optional
+                        Number of windows per batch (default: 128).
+
+                    lr : float, optional
+                        Learning rate of Adam, divided by 10 after 80% of the epochs (default: 0.001).
+
+                    depth : int, optional
+                        Number of transformer blocks (default: 6).
+
+                    seed : int, optional
+                        Random seed for reproducibility (default: 42).
+
+                Returns
+                -------
+                self : ImputeINR
+                    The object with `recov_data` set.
+
+                Example
+                -------
+                .. code-block:: python
+
+                    imputeinr_imputer = Imputation.DeepLearning.ImputeINR(incomp_data)
+
+                    imputeinr_imputer.impute()  # default parameters for imputation > or
+                    imputeinr_imputer.impute(user_def=True, params={"seq_len": 96, "epochs": 100, "batch_size": 128, "lr": 0.001, "depth": 6, "seed": 42})  # user defined > or
+                    imputeinr_imputer.impute(user_def=False, params={"input_data": ts.data, "optimizer": "ray_tune"})  # auto-ml with ray_tune
+
+                    recov_data = imputeinr_imputer.recov_data
+
+                References
+                ----------
+                Mengxuan Li, Ke Liu, Jialong Guo, Jiajun Bu, Hongwei Wang, Haishuai Wang: "ImputeINR: Time Series Imputation via Implicit Neural Representations for Disease Diagnosis with Missing Data", IJCAI'25
+                https://www.ijcai.org/proceedings/2025/1027
+                """
+                from imputegap.algorithms.imputeinr import imputeinr  
+
+                params = self._define_parameters_imputers(params=params, user_def=user_def, task=self.task) 
+
+                self.recov_data = imputeinr(incomp_data=self.incomp_data, tr_ratio=tr_ratio, logs=self.logs, verbose=self.verbose, use_cuda=self.use_cuda, **params) 
+
+                return self
 
         class CSDI(BaseImputer):
             """
