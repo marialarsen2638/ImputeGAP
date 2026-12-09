@@ -193,4 +193,8 @@ dataset = "chlorine"
 rmse = 0.232
 mae = 0.1276
 
+[imputeinr]
+dataset = "chlorine"
+rmse = 0.253
+mae = 0.183
 
