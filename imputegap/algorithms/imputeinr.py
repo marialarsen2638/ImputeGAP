@@ -1,21 +1,43 @@
 import numpy as np
+import time
 
 from imputegap.tools import utils # access into imputegap utilities
 
 # create a directory for your algorithm and a recov python file with its logic
-from imputegap.wrapper.AlgoPython.MeanImpute.recovMeanImpute import recovMeanImpute
+from imputegap.wrapper.AlgoPython.MeanImpute.recovImputeINR import recov_imputeinr
 
-def mean_impute(incomp_data, logic="mean", logs=None, use_cuda=0, verbose=True):
+def imputeinr(incomp_data, seq_len=96, epochs=100, batch_size=128, lr=0.001, depth=6, seed=42, tr_ratio=0.7, logs=True, use_cuda=0, verbose=True):
     """
-    Impute NaN values with the mean value of the time series.
+    Perform imputation using ImputeINR (time series imputation via implicit neural representations).
+
+    A transformer reads each incomplete window (data + mask) and predicts the weights of a continuous function of time
+    f(t) = trend + seasonal + group-wise residual, which is evaluated at every timestamp to fill the missing values.
 
     Parameters
     ----------
     incomp_data : numpy.ndarray
         The input time series with contamination (missing values represented as NaNs).
 
-    logic = str, optional
-        define the logic of the mean impute
+    seq_len : int, optional
+        Window length; reduced to the number of timestamps if larger (default: 96).
+
+    epochs : int, optional
+        Number of epochs for training the model (default: 100).
+
+    batch_size : int, optional
+        Number of windows per batch (default: 128).
+
+    lr : float, optional
+        Learning rate of Adam, divided by 10 after 80% of the epochs (default: 0.001).
+
+    depth : int, optional
+        Number of transformer blocks (default: 6).
+
+    seed : int, optional
+        Random seed for reproducibility (default: 42).
+
+    tr_ratio : float, optional
+        Share of the observed values used for training; the rest is split into validation (keeps the best epoch) and test like the other ImputeGAP algorithms, e.g. 0.7 -> 70/10/20 (default: 0.7).
 
     logs : bool, optional
         Whether to print/log execution time and key events (default: True).
@@ -30,40 +52,29 @@ def mean_impute(incomp_data, logic="mean", logs=None, use_cuda=0, verbose=True):
     Returns
     -------
     numpy.ndarray
-        The imputed matrix where NaN values have been replaced with the mean value from the time series.
-
-    Notes
-    -----
-    This function finds the non-NaN value in the time series and replaces all NaN values with this mean value.
-    It is a simple imputation technique for filling missing data points in a dataset.
+        The imputed matrix with missing values filled in.
 
     Example
     -------
-        >>> incomp_data = np.array([[5, 2, np.nan], [3, np.nan, 6]])
-        >>> recov_data = mean_impute(incomp_data)
-        >>> print(recov_data)
-        array([[5., 2., 4.],
-               [3., 4., 6.]])
+        >>> recov_data = imputeinr(incomp_data, seq_len=96, epochs=100)
+        >>> print(recov_data.shape)
 
+    References
+    ----------
+    Mengxuan Li, Ke Liu, Jialong Guo, Jiajun Bu, Hongwei Wang, Haishuai Wang: "ImputeINR: Time Series Imputation via Implicit Neural Representations for Disease Diagnosis with Missing Data", IJCAI'25
+    https://www.ijcai.org/proceedings/2025/1027
     """
+    
     use_cuda = utils.check_cuda(use_cuda=use_cuda, verbose=verbose)  # optional, handle cuda inside the library
 
-    # information for the user (prints and console) ====================================================================
-    if verbose:
-        print(f"\n(IMPUTATION) MeanImpute\n\tMatrix: {incomp_data.shape[0]}, {incomp_data.shape[1]}\n\tlogic: {logic}\n\tlogs: {logs}\n\tverbose: {verbose}\n\t{use_cuda}:use_cuda\n")
+    start_time = time.time()  # Record start time
 
+    # core of the algorithm (multiple files stored into ./wrapper/AlgoPython/ImputeINR) ===============================
+    recov_data = recov_imputeinr(incomp_data=incomp_data, seq_len=seq_len, epochs=epochs, batch_size=batch_size, lr=lr, depth=depth, seed=seed, tr_ratio=tr_ratio, use_cuda=use_cuda, verbose=verbose)
 
-    # if you have multiple files, and you want to store them into ./wrapper ============================================
-    if logic is not None:
-        recov_data = recovMeanImpute(incomp_data, logic=logic)  # adapt the import in the top of the file, look line 4==
+    end_time = time.time()
+    
+    if logs and verbose:
+        print(f"\n> logs: imputation imputeinr - Execution Time: {(end_time - start_time):.4f} seconds\n")
 
-
-    # if you want to put your algorithm code into a single file ========================================================
-    else:
-        # core of the algorithm
-        mean_value = np.nanmean(incomp_data)
-
-        # Imputation
-        recov_data = np.nan_to_num(incomp_data, nan=mean_value)
-
-    return recov_data # the return "recov_data" must be in the same format and shape as "incomp_data"
+    return recov_data
