@@ -310,7 +310,15 @@ RAYTUNE_PARAMS = {
             "use_mean": tune.grid_search([True, False]),
             "seq_len": tune.grid_search([-1, 48]),
             "sliding_windows": tune.grid_search([0, 1]),
-    }
+    },
+    "imputeinr": {
+        "seq_len": tune.grid_search([48, 96]),
+        "epochs": 50,
+        "batch_size": tune.grid_search([32, 128]),
+        "lr": tune.grid_search([1e-3, 1e-4]),
+        "depth": tune.grid_search([3, 6]),
+        "seed": 42
+    },
 
     # your ray-tune limitation #contributing-optimization
     #
