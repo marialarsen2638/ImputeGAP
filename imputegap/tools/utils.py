@@ -968,6 +968,16 @@ def load_parameters(query: str = "default", algorithm: str = "cdrec", dataset: s
     #    param_float = config[algorithm]['param_float']
     #    param_string = float(config[algorithm]['param_string'])
     #    return {"param_integer": param_integer, "param_float": param_float, "param_string": param_string}
+    
+    elif algorithm == "imputeinr":
+            seq_len = int(config[algorithm]['seq_len'])
+            epochs = int(config[algorithm]['epochs'])
+            batch_size = int(config[algorithm]['batch_size'])
+            lr = float(config[algorithm]['lr'])
+            depth = int(config[algorithm]['depth'])
+            seed = int(config[algorithm]['seed'])
+            return {"seq_len": seq_len, "epochs": epochs, "batch_size": batch_size, "lr": lr, "depth": depth, "seed": seed}
+
 
     elif algorithm == "mean_impute":
         logic = str(config[algorithm]["logic"])
@@ -1149,6 +1159,10 @@ def config_impute_algorithm(incomp_data, algorithm, task="default", use_cuda=0, 
     #
     #elif alg == "new_alg":
     #    imputer = Imputation.YourFamily.NewAlg(incomp_data)
+
+    elif alg == "imputeinr":
+            imputer = Imputation.DeepLearning.ImputeINR(incomp_data)
+
 
     else:
         raise ValueError(f"(IMP) Algorithm '{algorithm}' not recognized, please choose your algorithm from this list:\n\t{TimeSeries().algorithms}")
@@ -1458,6 +1472,16 @@ def save_optimization(optimal_params, algorithm="cdrec", dataset="", optimizer="
     #       "param_float": float(optimal_params[1]),
     #       "param_string": str(optimal_params[2])
     #   }
+    
+    elif algorithm == "imputeinr":
+        params_to_save = {
+            "seq_len": int(optimal_params[0]),
+            "epochs": int(optimal_params[1]),
+            "batch_size": int(optimal_params[2]),
+            "lr": float(optimal_params[3]),
+            "depth": int(optimal_params[4]),
+            "seed": int(optimal_params[5])
+        }
 
     else:
         if verbose:
@@ -4491,6 +4515,7 @@ def list_of_algorithms():
         "HKMFT",
         "BitGraph",
         "SAITS",
+        "ImputeINR",
         #"NuwaTS",
         "GPT4TS",
         "TimesNet",
@@ -4845,6 +4870,7 @@ def list_of_algorithms_with_families(specify_family=None):
         "DeepLearning.HKMFT",
         "DeepLearning.BitGraph",
         "DeepLearning.SAITS",
+        "DeepLearning.ImputeINR",
         "DeepLearning.CSDI",
         "DeepLearning.TimesNet",
         # "LLMs.NuwaTS",
