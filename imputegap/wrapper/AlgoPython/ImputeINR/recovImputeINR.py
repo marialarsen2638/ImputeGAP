@@ -70,7 +70,7 @@ def _predict(model, x, visible, coord):
     return hyponet(coord.expand(x.shape[0], -1, -1))
 
 
-def recov_imputeinr(incomp_data, seq_len=96, epochs=100, batch_size=128, lr=1e-3, depth=6, seed=42, tr_ratio=0.7,
+def recov_imputeinr(incomp_data, seq_len=48, epochs=100, batch_size=32, lr=1e-2, depth=6, seed=42, tr_ratio=0.7,
                     use_cuda=0, verbose=True):
     """
     ImputeINR imputation of a (timestamps, series) matrix.
