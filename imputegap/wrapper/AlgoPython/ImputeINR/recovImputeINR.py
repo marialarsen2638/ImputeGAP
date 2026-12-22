@@ -16,7 +16,7 @@ from sklearn.cluster import AgglomerativeClustering
 from imputegap.tools import utils as utils_imp
 from imputegap.wrapper.AlgoPython.ImputeINR.models import make
 
-MASK_RATE = 0.125
+MASK_RATE = 0.2
 
 def _set_seed(seed):
     random.seed(seed)
@@ -71,7 +71,7 @@ def _predict(model, x, visible, coord):
 
 
 def recov_imputeinr(incomp_data, seq_len=48, epochs=100, batch_size=32, lr=1e-2, depth=6, seed=42, tr_ratio=0.7,
-                    use_cuda=0, verbose=True):
+                    use_cuda=1, verbose=True):
     """
     ImputeINR imputation of a (timestamps, series) matrix.
 
