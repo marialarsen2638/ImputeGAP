@@ -54,7 +54,8 @@ class TransInrImputeINR(nn.Module):
             self.base_params_s[name] = nn.Parameter(init_wb(shape)) 
             g = min(n_groups, shape[1])                             
             assert shape[1] % g == 0
-            self.wtoken_postfc_s[name] = nn.Sequential(            
+            self.wtoken_postfc_s[name] = nn.Sequential( 
+                nn.LayerNorm(dim), 
                 nn.Linear(dim, shape[0] - 1),
             )
             self.wtoken_rng_s[name] = (n_wtokens_s, n_wtokens_s + g)   
